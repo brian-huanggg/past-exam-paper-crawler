@@ -1,0 +1,12 @@
+# Crawled papers and derived data are not committed: they are third-party
+# exam papers, and the corpus is reproducible with `exam-crawl run`.
+output/pdf/
+output/json/
+output/meta/
+tests/data/
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/

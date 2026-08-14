@@ -1,0 +1,43 @@
+[project]
+name = "exam-crawler"
+version = "0.1.0"
+description = "Crawl and OCR Taiwanese EE graduate-school entrance exam papers (get.com.tw)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.2",
+    "pypdfium2>=4.30",
+    "pillow>=10.3",
+    "numpy>=1.26",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+    "rich>=13.7",
+    "tenacity>=8.3",
+    "rapidocr-onnxruntime>=1.3.24",
+]
+
+[project.scripts]
+exam-crawl = "exam_crawler.cli.crawl:app"
+exam-ocr = "exam_crawler.cli.ocr:app"
+
+[project.optional-dependencies]
+zhtw = [
+    "opencc-python-reimplemented>=0.1.7",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.2", "reportlab>=4.2"]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.9"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "exam_crawler"
+module-root = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,115 @@
+# Crawl targets for IC-design-oriented EE graduate programmes in Taiwan.
+#
+# The listing site (master.get.com.tw) is an ASP.NET WebForms page whose
+# <select> option *values* are opaque numeric ids that change between site
+# revisions.  So nothing here is matched by id: every selector below is a
+# regular expression matched against the option's visible **label** (and later
+# against the text of each result row).  Run `exam-crawl discover` to dump the
+# live option labels into output/meta/form_schema.json before tuning these.
+#
+# Regexes are Python `re`, applied with re.search on text that has been
+# NFKC-normalised and stripped of whitespace.
+
+years:
+  # Gregorian years to fetch.  ROC year = AD year - 1911, so 2020..2025 maps
+  # to the 109..114 學年度 labels used on the site.  Both spellings are tried.
+  start: 2020
+  end: 2025
+
+# Rows must match one school block AND (if `subjects` is non-empty) one subject
+# pattern, otherwise they are skipped.  `department` narrows within a school.
+schools:
+  - key: ntu
+    name: 國立臺灣大學
+    school_pattern: "臺灣大學|台灣大學"
+    departments:
+      # 電信工程學研究所
+      - key: ntu_gicc
+        name: 電信工程學研究所
+        pattern: "電信工程"
+      # 電機工程學研究所 — 甲/乙/丙組 share the same paper set on the site
+      - key: ntu_ee
+        name: 電機工程學研究所
+        pattern: "電機工程"
+      # 電子工程學研究所 (the ICS / analog / digital groups sit here)
+      - key: ntu_giee
+        name: 電子工程學研究所
+        pattern: "電子工程"
+
+  - key: nthu
+    name: 國立清華大學
+    school_pattern: "清華大學"
+    departments:
+      - key: nthu_ee
+        name: 電機工程學系
+        pattern: "電機工程"
+      - key: nthu_ene
+        name: 電子工程研究所
+        pattern: "電子工程"
+
+  - key: nycu
+    name: 國立陽明交通大學
+    school_pattern: "陽明交通大學|交通大學"
+    departments:
+      - key: nycu_ee
+        name: 電機工程學系
+        pattern: "電機工程"
+      - key: nycu_iee
+        name: 電子研究所
+        pattern: "電子研究所|電子工程"
+      - key: nycu_icce
+        name: 電控工程/電信工程研究所
+        pattern: "電控工程|電信工程"
+
+  - key: ncku
+    name: 國立成功大學
+    school_pattern: "成功大學"
+    departments:
+      - key: ncku_ee
+        name: 電機工程學系
+        pattern: "電機工程"
+      - key: ncku_ime
+        name: 微電子工程研究所
+        pattern: "微電子"
+
+  - key: ust
+    name: 國立臺灣聯合大學系統
+    # Four-school joint exam (清華/政治/陽明交通/中央).  On the site it is
+    # usually filed under its own "school" entry rather than per-campus.
+    school_pattern: "聯合大學系統|台聯大|臺聯大|聯招"
+    departments:
+      - key: ust_ee
+        name: 電機類
+        pattern: "電機|電子|電信|電控"
+
+# Subject filter.  Empty list = keep every subject for the matched departments.
+# These cover the papers that matter for an IC-design applicant.
+subjects:
+  - key: engineering_math
+    name: 工程數學
+    pattern: "工程數學|工數"
+  - key: electronics
+    name: 電子學
+    pattern: "電子學"
+  - key: electromagnetics
+    name: 電磁學
+    pattern: "電磁學|電磁波"
+  - key: circuits
+    name: 電路學
+    pattern: "電路學|電路理論"
+  - key: signals_systems
+    name: 信號與系統
+    pattern: "信號與系統|訊號與系統|信號系統"
+  - key: semiconductor
+    name: 半導體/固態電子
+    pattern: "半導體|固態電子|電子元件|近代物理"
+  - key: computer
+    name: 計算機結構/概論
+    pattern: "計算機結構|計算機概論|計算機組織|邏輯設計|數位邏輯"
+
+# Politeness / robustness knobs for the HTTP layer.
+http:
+  request_delay: 1.5      # seconds between requests (jitter is added)
+  max_retries: 5
+  timeout: 60.0
+  user_agent: "exam-crawler/0.1 (+research use; contact: set via --user-agent)"
